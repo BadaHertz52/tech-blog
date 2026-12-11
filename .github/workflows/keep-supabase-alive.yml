@@ -38,26 +38,22 @@ jobs:
           echo "HTTP Status Code: $HTTP_CODE"
           echo "Response: $BODY"
 
-          # 상태 코드 확인 (200-299: 성공, 4xx: 클라이언트 에러, 5xx: 서버 에러)
+          # 2xx만 성공. 4xx(키/URL 설정 문제), 5xx, 000(연결 실패)은 모두 실패로 처리
           if [[ $HTTP_CODE -ge 200 && $HTTP_CODE -lt 300 ]]; then
             echo "✅ Supabase is alive!"
             exit 0
-          elif [[ $HTTP_CODE -ge 400 && $HTTP_CODE -lt 500 ]]; then
-            echo "⚠️ Client error (4xx). Supabase might be sleeping or config issue."
-            exit 0
           else
-            echo "❌ Server error or unexpected response (HTTP $HTTP_CODE)"
+            echo "❌ Ping failed (HTTP $HTTP_CODE). Check Supabase project status and secrets."
             exit 1
           fi
 
       - name: Print keep-alive result
-        if: always()
         run: |
           echo ""
           echo "=========================================="
           echo "✅ Supabase Keep-Alive Ping Completed"
           echo "=========================================="
           echo ""
-          echo "🕐 Scheduled: Every 5 days at 09:00 UTC"
+          echo "🕐 Scheduled: Every Monday and Thursday at 09:00 UTC"
           echo "📊 Target: article_stats table"
           echo ""
